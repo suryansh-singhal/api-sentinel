@@ -111,7 +111,7 @@ api-sentinel/
 Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose).
 
 ```bash
-git clone https://github.com/<your-username>/api-sentinel.git
+git clone https://github.com/<suryansh-singhal>/api-sentinel.git
 cd api-sentinel
 cp .env.example .env        # Windows PowerShell: copy .env.example .env
 docker compose up --build
