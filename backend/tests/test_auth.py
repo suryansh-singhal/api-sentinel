@@ -35,7 +35,9 @@ def test_register_duplicate_email_conflicts(client: TestClient) -> None:
 def test_register_rejects_weak_password_and_bad_email(client: TestClient) -> None:
     weak = client.post("/api/v1/auth/register", json={"email": "a@example.com", "password": "short1"})
     assert weak.status_code == 422
-    no_digit = client.post("/api/v1/auth/register", json={"email": "a@example.com", "password": "onlyletters"})
+    no_digit = client.post(
+        "/api/v1/auth/register", json={"email": "a@example.com", "password": "onlyletters"}
+    )
     assert no_digit.status_code == 422
     bad_email = client.post("/api/v1/auth/register", json={"email": "not-an-email", "password": PASSWORD})
     assert bad_email.status_code == 422
@@ -144,7 +146,9 @@ def test_login_is_rate_limited(client: TestClient) -> None:
         rate_limit.reset_rate_limits()
         limit = settings.rate_limit_login_per_minute
         statuses = [
-            client.post("/api/v1/auth/login", json={"email": "x@example.com", "password": "Whatever1"}).status_code
+            client.post(
+                "/api/v1/auth/login", json={"email": "x@example.com", "password": "Whatever1"}
+            ).status_code
             for _ in range(limit + 1)
         ]
         assert statuses[:limit] == [401] * limit

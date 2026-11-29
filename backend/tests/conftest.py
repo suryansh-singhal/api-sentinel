@@ -20,17 +20,17 @@ os.environ["ALLOW_PRIVATE_TARGETS"] = "false"
 os.environ["SMTP_HOST"] = ""
 os.environ["SMTP_FROM_EMAIL"] = ""
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy.orm import Session  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
-from app.api.deps import get_check_dispatcher  # noqa: E402
-from app.core import rate_limit  # noqa: E402
-from app.core.database import SessionLocal, engine  # noqa: E402
-from app.main import app  # noqa: E402
-from app.models import Base, CheckResult, MonitoredEndpoint, User  # noqa: E402
-from app.utils import ssrf  # noqa: E402
-from app.utils.time import utcnow  # noqa: E402
+from app.api.deps import get_check_dispatcher
+from app.core import rate_limit
+from app.core.database import SessionLocal, engine
+from app.main import app
+from app.models import Base, CheckResult, MonitoredEndpoint, User
+from app.utils import ssrf
+from app.utils.time import utcnow
 
 PUBLIC_IP = "93.184.216.34"
 PASSWORD = "Sup3rSecret!"
@@ -124,8 +124,8 @@ def endpoint_payload(**overrides: object) -> dict[str, object]:
     return payload
 
 
-def create_endpoint(client: TestClient, headers: dict[str, str], **overrides: object) -> dict:
-    response = client.post("/api/v1/endpoints", json=endpoint_payload(**overrides), headers=headers)
+def create_endpoint(client: TestClient, auth: dict[str, str], **overrides: object) -> dict:
+    response = client.post("/api/v1/endpoints", json=endpoint_payload(**overrides), headers=auth)
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -156,7 +156,9 @@ def make_endpoint(db: Session, user: User, **overrides: object) -> MonitoredEndp
     return endpoint
 
 
-def seed_results(db: Session, endpoint_id: int, specs: list[tuple[int, bool, int | None, float | None]]) -> None:
+def seed_results(
+    db: Session, endpoint_id: int, specs: list[tuple[int, bool, int | None, float | None]]
+) -> None:
     """``specs``: (minutes_ago, success, status_code, response_time_ms)."""
     now = utcnow()
     for minutes_ago, success, status_code, response_time in specs:

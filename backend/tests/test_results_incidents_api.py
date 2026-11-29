@@ -107,7 +107,11 @@ def test_analytics_summary_counts_and_uptime(client: TestClient, auth_a: dict, d
     paused = create_endpoint(client, auth_a, name="paused")
     client.post(f"/api/v1/endpoints/{paused['id']}/pause", headers=auth_a)
 
-    seed_results(db, healthy["id"], [(5, True, 200, 100.0), (4, True, 200, 200.0), (3, True, 200, 300.0), (2, False, 500, 10.0)])
+    seed_results(
+        db,
+        healthy["id"],
+        [(5, True, 200, 100.0), (4, True, 200, 200.0), (3, True, 200, 300.0), (2, False, 500, 10.0)],
+    )
 
     summary = client.get("/api/v1/analytics/summary?range=24h", headers=auth_a)
     assert summary.status_code == 200, summary.text
@@ -121,7 +125,9 @@ def test_analytics_summary_counts_and_uptime(client: TestClient, auth_a: dict, d
     assert client.get("/api/v1/analytics/summary?range=5y", headers=auth_a).status_code == 422
 
 
-def test_analytics_empty_state_and_user_scoping(client: TestClient, auth_a: dict, auth_b: dict, db: Session) -> None:
+def test_analytics_empty_state_and_user_scoping(
+    client: TestClient, auth_a: dict, auth_b: dict, db: Session
+) -> None:
     endpoint = create_endpoint(client, auth_a)
     seed_results(db, endpoint["id"], [(5, True, 200, 100.0)])
 
@@ -133,9 +139,13 @@ def test_analytics_empty_state_and_user_scoping(client: TestClient, auth_a: dict
 
 def test_timeseries_stats_and_overview(client: TestClient, auth_a: dict, db: Session) -> None:
     endpoint = create_endpoint(client, auth_a)
-    seed_results(db, endpoint["id"], [(30, True, 200, 100.0), (20, False, 500, 400.0), (10, True, 200, 200.0)])
+    seed_results(
+        db, endpoint["id"], [(30, True, 200, 100.0), (20, False, 500, 400.0), (10, True, 200, 200.0)]
+    )
 
-    series = client.get(f"/api/v1/analytics/timeseries?range=1h&endpoint_id={endpoint['id']}", headers=auth_a).json()
+    series = client.get(
+        f"/api/v1/analytics/timeseries?range=1h&endpoint_id={endpoint['id']}", headers=auth_a
+    ).json()
     assert series["bucket_seconds"] >= 60
     assert sum(p["checks"] for p in series["points"]) == 3
     assert sum(p["failures"] for p in series["points"]) == 1

@@ -63,7 +63,9 @@ def test_malformed_urls_rejected(url: str) -> None:
         ssrf.parse_url(url, allow_private=False)
 
 
-@pytest.mark.parametrize("url", ["https://example.com", "http://8.8.8.8/health", "https://api.example.com:8443/v1?x=1"])
+@pytest.mark.parametrize(
+    "url", ["https://example.com", "http://8.8.8.8/health", "https://api.example.com:8443/v1?x=1"]
+)
 def test_public_urls_pass_syntax_check(url: str) -> None:
     parsed = ssrf.parse_url(url, allow_private=False)
     assert parsed.hostname
@@ -78,7 +80,9 @@ def test_ports_and_defaults() -> None:
 
 def test_dns_resolving_to_private_ip_is_blocked() -> None:
     with pytest.raises(ssrf.TargetBlockedError):
-        ssrf.validate_target("https://evil.example.com", resolver=resolver_for("10.1.2.3"), allow_private=False)
+        ssrf.validate_target(
+            "https://evil.example.com", resolver=resolver_for("10.1.2.3"), allow_private=False
+        )
 
 
 def test_one_private_record_among_public_ones_blocks_target() -> None:
@@ -117,9 +121,13 @@ def test_storage_validation_allows_unresolvable_hosts_but_not_private() -> None:
     def failing(host: str, port: int) -> list[str]:
         raise socket.gaierror("nope")
 
-    assert ssrf.validate_url_for_storage("https://not-live-yet.example.com", resolver=failing, allow_private=False)
+    assert ssrf.validate_url_for_storage(
+        "https://not-live-yet.example.com", resolver=failing, allow_private=False
+    )
     with pytest.raises(ssrf.TargetBlockedError):
-        ssrf.validate_url_for_storage("https://x.example.com", resolver=resolver_for("10.0.0.1"), allow_private=False)
+        ssrf.validate_url_for_storage(
+            "https://x.example.com", resolver=resolver_for("10.0.0.1"), allow_private=False
+        )
 
 
 def test_allow_private_flag_disables_checks() -> None:

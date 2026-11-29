@@ -47,7 +47,13 @@ def test_unexpected_status_is_a_failure_with_reason() -> None:
 
 @pytest.mark.parametrize(
     ("expected", "status", "ok"),
-    [("200", 200, True), ("200", 201, False), ("2xx", 204, True), ("200,404", 404, True), ("200-299", 301, False)],
+    [
+        ("200", 200, True),
+        ("200", 201, False),
+        ("2xx", 204, True),
+        ("200,404", 404, True),
+        ("200-299", 301, False),
+    ],
 )
 def test_expected_status_matching(expected: str, status: int, ok: bool) -> None:
     outcome = make_checker(lambda request: httpx.Response(status)).check(target(expected_status=expected))
@@ -137,9 +143,7 @@ def test_safe_redirect_is_followed_and_sensitive_headers_dropped_cross_host() ->
             return httpx.Response(302, headers={"Location": "https://other.example.test/final"})
         return httpx.Response(200)
 
-    outcome = make_checker(handler).check(
-        target(headers={"Authorization": "Bearer secret", "X-Trace": "1"})
-    )
+    outcome = make_checker(handler).check(target(headers={"Authorization": "Bearer secret", "X-Trace": "1"}))
     assert outcome.success is True and outcome.status_code == 200
     assert seen[0].headers.get("authorization") == "Bearer secret"
     assert "authorization" not in seen[1].headers  # not leaked to another host
@@ -175,9 +179,7 @@ def test_post_body_and_method_are_sent() -> None:
         seen.append(request)
         return httpx.Response(201)
 
-    outcome = make_checker(handler).check(
-        target(method="POST", body='{"ping": true}', expected_status="201")
-    )
+    outcome = make_checker(handler).check(target(method="POST", body='{"ping": true}', expected_status="201"))
     assert outcome.success is True
     assert seen[0].method == "POST"
     assert seen[0].content == b'{"ping": true}'

@@ -15,7 +15,9 @@ from app.services.monitoring_service import MonitoringService
 from app.utils.time import utcnow
 from tests.conftest import fake_resolver, make_endpoint, make_user
 
-FAIL = CheckOutcome(False, 503, 120.0, CheckErrorType.UNEXPECTED_STATUS, "Expected status 200 but received 503")
+FAIL = CheckOutcome(
+    False, 503, 120.0, CheckErrorType.UNEXPECTED_STATUS, "Expected status 200 but received 503"
+)
 OK = CheckOutcome(True, 200, 80.0)
 
 

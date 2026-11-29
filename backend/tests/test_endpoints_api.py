@@ -56,7 +56,12 @@ def test_duplicate_name_is_rejected_per_user(client: TestClient, auth_a: dict, a
     clash = client.post("/api/v1/endpoints", json=endpoint_payload(name="shared name"), headers=auth_a)
     assert clash.status_code == 409
     # a different user may reuse the name
-    assert client.post("/api/v1/endpoints", json=endpoint_payload(name="Shared Name"), headers=auth_b).status_code == 201
+    assert (
+        client.post(
+            "/api/v1/endpoints", json=endpoint_payload(name="Shared Name"), headers=auth_b
+        ).status_code
+        == 201
+    )
 
 
 @pytest.mark.parametrize(
@@ -223,7 +228,9 @@ def test_users_cannot_see_or_modify_each_others_endpoints(
     assert client.get("/api/v1/endpoints", headers=auth_b).json()["total"] == 0
     # 404 (not 403) so the existence of other users' resources is not revealed
     assert client.get(f"/api/v1/endpoints/{eid}", headers=auth_b).status_code == 404
-    assert client.patch(f"/api/v1/endpoints/{eid}", json={"name": "hacked"}, headers=auth_b).status_code == 404
+    assert (
+        client.patch(f"/api/v1/endpoints/{eid}", json={"name": "hacked"}, headers=auth_b).status_code == 404
+    )
     assert client.delete(f"/api/v1/endpoints/{eid}", headers=auth_b).status_code == 404
     assert client.post(f"/api/v1/endpoints/{eid}/pause", headers=auth_b).status_code == 404
     assert client.post(f"/api/v1/endpoints/{eid}/resume", headers=auth_b).status_code == 404

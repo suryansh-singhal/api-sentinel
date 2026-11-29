@@ -18,13 +18,19 @@ def test_expired_token_rejected() -> None:
 
 
 def test_wrong_signature_rejected() -> None:
-    forged = jwt.encode({"sub": "1", "iat": 1, "exp": 4102444800, "typ": "access"}, "other-secret-key-0123456789abcdef", algorithm="HS256")
+    forged = jwt.encode(
+        {"sub": "1", "iat": 1, "exp": 4102444800, "typ": "access"},
+        "other-secret-key-0123456789abcdef",
+        algorithm="HS256",
+    )
     with pytest.raises(TokenError):
         decode_access_token(forged)
 
 
 def test_alg_none_rejected() -> None:
-    forged = jwt.encode({"sub": "1", "iat": 1, "exp": 4102444800, "typ": "access"}, key=None, algorithm="none")
+    forged = jwt.encode(
+        {"sub": "1", "iat": 1, "exp": 4102444800, "typ": "access"}, key=None, algorithm="none"
+    )
     with pytest.raises(TokenError):
         decode_access_token(forged)
 
@@ -37,7 +43,9 @@ def test_missing_claims_rejected() -> None:
 
 def test_wrong_token_type_rejected() -> None:
     token = jwt.encode(
-        {"sub": "1", "iat": 1, "exp": 4102444800, "typ": "refresh"}, get_settings().secret_key, algorithm="HS256"
+        {"sub": "1", "iat": 1, "exp": 4102444800, "typ": "refresh"},
+        get_settings().secret_key,
+        algorithm="HS256",
     )
     with pytest.raises(TokenError):
         decode_access_token(token)

@@ -23,7 +23,7 @@ class RecordingSender:
         self.sent: list[tuple[str, str, str, str]] = []
         self.fail = fail
 
-    def __call__(self, settings, to_addr, subject, text_body, html_body) -> None:  # noqa: ANN001
+    def __call__(self, settings, to_addr, subject, text_body, html_body) -> None:
         if self.fail:
             raise ConnectionRefusedError("smtp down")
         self.sent.append((to_addr, subject, text_body, html_body))
@@ -77,9 +77,9 @@ def test_email_is_sent_and_logged(db: Session) -> None:
 
 def test_smtp_failure_is_recorded_not_raised(db: Session) -> None:
     _, _, incident = open_incident(db)
-    log = NotificationService(db, settings=smtp_settings(), sender=RecordingSender(fail=True)).notify_incident_event(
-        incident.id, "incident_opened"
-    )
+    log = NotificationService(
+        db, settings=smtp_settings(), sender=RecordingSender(fail=True)
+    ).notify_incident_event(incident.id, "incident_opened")
     assert log is not None and log.status == "failed"
     assert "smtp down" in (log.error or "")
 
