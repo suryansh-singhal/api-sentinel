@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+celerybeat-schedule*
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+*.log

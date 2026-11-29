@@ -1,0 +1,6 @@
+# Normalise line endings so Windows (CRLF) and Linux/Docker (LF) checkouts behave the same.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.svg text
